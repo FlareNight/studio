@@ -11,7 +11,7 @@ import { ImageUploader } from "@/components/photopoem/image-uploader";
 import { PoemDisplay } from "@/components/photopoem/poem-display";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Wand2, Type } from "lucide-react";
+import { Wand2, Type, Languages } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
@@ -21,6 +21,7 @@ export default function PhotoPoemPage() {
   );
   const [poem, setPoem] = useState<string>("");
   const [poemStyle, setPoemStyle] = useState<string>("");
+  const [language, setLanguage] = useState<string>("");
   const [isLoadingPoem, setIsLoadingPoem] = useState(false);
   const [isRefiningPoem, setIsRefiningPoem] = useState(false);
   const { toast } = useToast();
@@ -44,7 +45,7 @@ export default function PhotoPoemPage() {
     setPoem("");
 
     try {
-      const result = await generatePoemAction(imageDataUri, poemStyle);
+      const result = await generatePoemAction(imageDataUri, poemStyle, language);
       if (result?.poem) {
         setPoem(result.poem);
       } else if (result?.error) {
@@ -125,18 +126,33 @@ export default function PhotoPoemPage() {
               </CardContent>
             </Card>
 
-            <div className="space-y-2">
-              <Label htmlFor="poem-style" className="flex items-center gap-2 text-sm font-medium">
-                <Type className="h-4 w-4" />
-                Poem Style (Optional)
-              </Label>
-              <Input 
-                id="poem-style"
-                placeholder="e.g., happy, sad, futuristic, haiku..."
-                value={poemStyle}
-                onChange={(e) => setPoemStyle(e.target.value)}
-                className="bg-background"
-              />
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label htmlFor="poem-style" className="flex items-center gap-2 text-sm font-medium">
+                  <Type className="h-4 w-4" />
+                  Poem Style (Optional)
+                </Label>
+                <Input 
+                  id="poem-style"
+                  placeholder="e.g., happy, haiku..."
+                  value={poemStyle}
+                  onChange={(e) => setPoemStyle(e.target.value)}
+                  className="bg-background"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="language" className="flex items-center gap-2 text-sm font-medium">
+                  <Languages className="h-4 w-4" />
+                  Language (Optional)
+                </Label>
+                <Input 
+                  id="language"
+                  placeholder="e.g., Spanish, French..."
+                  value={language}
+                  onChange={(e) => setLanguage(e.target.value)}
+                  className="bg-background"
+                />
+              </div>
             </div>
 
             <Button

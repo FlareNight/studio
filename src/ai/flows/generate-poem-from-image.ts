@@ -17,7 +17,8 @@ const GeneratePoemFromImageInputSchema = z.object({
     .describe(
       'A photo, as a data URI that must include a MIME type and use Base64 encoding. Expected format: \'data:<mimetype>;base64,<encoded_data>\'.'
     ),
-  poemStyle: z.string().optional().describe('The desired style or mood for the poem (e.g., happy, sad, futuristic).')
+  poemStyle: z.string().optional().describe('The desired style or mood for the poem (e.g., happy, sad, futuristic).'),
+  language: z.string().optional().describe('The desired language for the poem (e.g., English, Spanish, French).')
 });
 
 export type GeneratePoemFromImageInput = z.infer<
@@ -47,6 +48,9 @@ const poemPrompt = ai.definePrompt({
   Compose a poem inspired by the visual elements of the following image.  Focus on imagery, mood, and themes suggested by the image.
   {{#if poemStyle}}
   The user has requested the poem be in the following style: {{{poemStyle}}}. Please adhere to this style.
+  {{/if}}
+  {{#if language}}
+  The user has requested the poem be in the following language: {{{language}}}. Please write the poem in this language.
   {{/if}}
 
   Image: {{media url=imageDataUri}}
