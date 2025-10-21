@@ -8,9 +8,10 @@ export async function generatePoemAction(imageDataUri: string) {
   try {
     const result = await generatePoemFromImage({ imageDataUri });
     return result;
-  } catch (error) {
-    console.error("Error generating poem:", error);
-    return { error: "Failed to generate poem." };
+  } catch (e: any) {
+    console.error("Error in generatePoemAction:", e);
+    const message = e.cause?.message || e.message || "An unknown error occurred.";
+    return { error: `Failed to generate poem: ${message}` };
   }
 }
 
@@ -21,8 +22,9 @@ export async function refinePoemAction(
   try {
     const result = await editAndRefinePoem({ originalPoem, refinementPrompt });
     return result;
-  } catch (error) {
-    console.error("Error refining poem:", error);
-    return { error: "Failed to refine poem." };
+  } catch (e: any) {
+    console.error("Error in refinePoemAction:", e);
+    const message = e.cause?.message || e.message || "An unknown error occurred.";
+    return { error: `Failed to refine poem: ${message}` };
   }
 }

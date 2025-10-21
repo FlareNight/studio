@@ -47,7 +47,7 @@ export default function PhotoPoemPage() {
       } else if (result?.error) {
         throw new Error(result.error);
       } else {
-        throw new Error("Failed to generate poem.");
+        throw new Error("An unexpected error occurred while generating the poem.");
       }
     } catch (error: any) {
       toast({
@@ -72,7 +72,7 @@ export default function PhotoPoemPage() {
       } else if (result?.error) {
         throw new Error(result.error);
       } else {
-        throw new Error("Failed to refine poem.");
+        throw new Error("An unexpected error occurred while refining the poem.");
       }
     } catch (error: any) {
       toast({
