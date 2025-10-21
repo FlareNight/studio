@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from "react";
@@ -7,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { PoemSkeleton } from "./poem-skeleton";
-import { Copy, PenLine, Sparkles } from "lucide-react";
+import { Copy, PenLine, Sparkles, Download } from "lucide-react";
 
 interface PoemDisplayProps {
   poem: string;
@@ -42,6 +43,23 @@ export function PoemDisplay({
     });
   };
 
+  const handleDownload = () => {
+    const blob = new Blob([poem], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "poem.txt";
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+    toast({
+      title: "Downloaded!",
+      description: "The poem has been saved as poem.txt.",
+    });
+  };
+
+
   if (isLoading) {
     return <PoemSkeleton />;
   }
@@ -67,10 +85,14 @@ export function PoemDisplay({
           placeholder="Your poem..."
           className="flex-1 w-full text-base resize-none bg-transparent border-0 focus-visible:ring-0 focus-visible:ring-offset-0 min-h-[250px] p-0"
         />
-        <div className="mt-4">
+        <div className="mt-4 flex gap-2">
           <Button onClick={handleCopy} variant="ghost" size="sm">
             <Copy className="mr-2 h-4 w-4" />
             Copy Poem
+          </Button>
+          <Button onClick={handleDownload} variant="ghost" size="sm">
+            <Download className="mr-2 h-4 w-4" />
+            Download
           </Button>
         </div>
       </CardContent>
