@@ -4,9 +4,9 @@
 import { generatePoemFromImage } from "@/ai/flows/generate-poem-from-image";
 import { editAndRefinePoem } from "@/ai/flows/edit-and-refine-poem";
 
-export async function generatePoemAction(imageDataUri: string) {
+export async function generatePoemAction(imageDataUri: string, poemStyle?: string) {
   try {
-    const result = await generatePoemFromImage({ imageDataUri });
+    const result = await generatePoemFromImage({ imageDataUri, poemStyle });
     return result;
   } catch (e: any) {
     console.error("Error in generatePoemAction:", e);

@@ -11,13 +11,16 @@ import { ImageUploader } from "@/components/photopoem/image-uploader";
 import { PoemDisplay } from "@/components/photopoem/poem-display";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Wand2 } from "lucide-react";
+import { Wand2, Type } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 
 export default function PhotoPoemPage() {
   const [imageDataUri, setImageDataUri] = useState<string | null>(
     PlaceHolderImages[0]?.imageUrl || null
   );
   const [poem, setPoem] = useState<string>("");
+  const [poemStyle, setPoemStyle] = useState<string>("");
   const [isLoadingPoem, setIsLoadingPoem] = useState(false);
   const [isRefiningPoem, setIsRefiningPoem] = useState(false);
   const { toast } = useToast();
@@ -41,7 +44,7 @@ export default function PhotoPoemPage() {
     setPoem("");
 
     try {
-      const result = await generatePoemAction(imageDataUri);
+      const result = await generatePoemAction(imageDataUri, poemStyle);
       if (result?.poem) {
         setPoem(result.poem);
       } else if (result?.error) {
@@ -121,6 +124,20 @@ export default function PhotoPoemPage() {
                 )}
               </CardContent>
             </Card>
+
+            <div className="space-y-2">
+              <Label htmlFor="poem-style" className="flex items-center gap-2 text-sm font-medium">
+                <Type className="h-4 w-4" />
+                Poem Style (Optional)
+              </Label>
+              <Input 
+                id="poem-style"
+                placeholder="e.g., happy, sad, futuristic, haiku..."
+                value={poemStyle}
+                onChange={(e) => setPoemStyle(e.target.value)}
+                className="bg-background"
+              />
+            </div>
 
             <Button
               onClick={handleGeneratePoem}
