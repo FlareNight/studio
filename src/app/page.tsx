@@ -44,15 +44,17 @@ export default function PhotoPoemPage() {
       const result = await generatePoemAction(imageDataUri);
       if (result?.poem) {
         setPoem(result.poem);
+      } else if (result?.error) {
+        throw new Error(result.error);
       } else {
         throw new Error("Failed to generate poem.");
       }
-    } catch (error) {
+    } catch (error: any) {
       toast({
         variant: "destructive",
         title: "Generation Failed",
         description:
-          "There was an error generating the poem. Please try again.",
+          error.message || "There was an error generating the poem. Please try again.",
       });
       console.error(error);
     } finally {
@@ -67,15 +69,17 @@ export default function PhotoPoemPage() {
       const result = await refinePoemAction(poem, refinementPrompt);
       if (result?.revisedPoem) {
         setPoem(result.revisedPoem);
+      } else if (result?.error) {
+        throw new Error(result.error);
       } else {
         throw new Error("Failed to refine poem.");
       }
-    } catch (error) {
+    } catch (error: any) {
       toast({
         variant: "destructive",
         title: "Refinement Failed",
         description:
-          "There was an error refining the poem. Please try again.",
+          error.message || "There was an error refining the poem. Please try again.",
       });
       console.error(error);
     } finally {
