@@ -17,8 +17,8 @@ export default {
     },
     extend: {
       fontFamily: {
-        headline: ['Belleza', 'sans-serif'],
-        body: ['Alegreya', 'serif'],
+        headline: ['Cinzel', 'serif'],
+        body: ['Lato', 'sans-serif'],
         code: ['monospace'],
       },
       colors: {
