@@ -1,3 +1,151 @@
-export default function Home() {
-  return <></>;
+"use client";
+
+import { useState } from "react";
+import Image from "next/image";
+import { PlaceHolderImages } from "@/lib/placeholder-images";
+import { useToast } from "@/hooks/use-toast";
+import { generatePoemAction, refinePoemAction } from "@/lib/actions";
+
+import { Header } from "@/components/photopoem/header";
+import { ImageUploader } from "@/components/photopoem/image-uploader";
+import { PoemDisplay } from "@/components/photopoem/poem-display";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { Wand2 } from "lucide-react";
+
+export default function PhotoPoemPage() {
+  const [imageDataUri, setImageDataUri] = useState<string | null>(
+    PlaceHolderImages[0]?.imageUrl || null
+  );
+  const [poem, setPoem] = useState<string>("");
+  const [isLoadingPoem, setIsLoadingPoem] = useState(false);
+  const [isRefiningPoem, setIsRefiningPoem] = useState(false);
+  const { toast } = useToast();
+
+  const handleImageSelect = (dataUri: string) => {
+    setImageDataUri(dataUri);
+    setPoem("");
+  };
+
+  const handleGeneratePoem = async () => {
+    if (!imageDataUri) {
+      toast({
+        variant: "destructive",
+        title: "Error",
+        description: "Please upload an image first.",
+      });
+      return;
+    }
+
+    setIsLoadingPoem(true);
+    setPoem("");
+
+    try {
+      const result = await generatePoemAction(imageDataUri);
+      if (result?.poem) {
+        setPoem(result.poem);
+      } else {
+        throw new Error("Failed to generate poem.");
+      }
+    } catch (error) {
+      toast({
+        variant: "destructive",
+        title: "Generation Failed",
+        description:
+          "There was an error generating the poem. Please try again.",
+      });
+      console.error(error);
+    } finally {
+      setIsLoadingPoem(false);
+    }
+  };
+
+  const handleRefinePoem = async (refinementPrompt: string) => {
+    if (!poem) return;
+    setIsRefiningPoem(true);
+    try {
+      const result = await refinePoemAction(poem, refinementPrompt);
+      if (result?.revisedPoem) {
+        setPoem(result.revisedPoem);
+      } else {
+        throw new Error("Failed to refine poem.");
+      }
+    } catch (error) {
+      toast({
+        variant: "destructive",
+        title: "Refinement Failed",
+        description:
+          "There was an error refining the poem. Please try again.",
+      });
+      console.error(error);
+    } finally {
+      setIsRefiningPoem(false);
+    }
+  };
+
+  const handlePoemChange = (newPoem: string) => {
+    setPoem(newPoem);
+  };
+
+  return (
+    <div className="flex flex-col min-h-screen bg-background">
+      <Header />
+      <main className="flex-1 w-full max-w-6xl mx-auto p-4 md:p-8">
+        <div className="grid md:grid-cols-2 gap-8 items-start">
+          <div className="flex flex-col gap-6">
+            <h2 className="font-headline text-2xl md:text-3xl text-foreground/90">
+              1. Choose Your Muse
+            </h2>
+            <ImageUploader onImageUpload={handleImageSelect} />
+            
+            <Card className="bg-card/80">
+              <CardContent className="p-4 md:p-6">
+                {imageDataUri ? (
+                  <div className="relative aspect-[3/2] w-full rounded-md overflow-hidden ring-1 ring-border">
+                    <Image
+                      src={imageDataUri}
+                      alt="Uploaded inspiration"
+                      fill
+                      className="object-cover"
+                      data-ai-hint="forest path"
+                    />
+                  </div>
+                ) : (
+                  <div className="aspect-[3/2] w-full rounded-md bg-muted flex items-center justify-center">
+                    <p className="text-muted-foreground">Image preview</p>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+
+            <Button
+              onClick={handleGeneratePoem}
+              disabled={!imageDataUri || isLoadingPoem}
+              size="lg"
+              className="w-full text-lg"
+            >
+              <Wand2 className="mr-2 h-5 w-5" />
+              {isLoadingPoem ? "Generating..." : "Generate Poem"}
+            </Button>
+          </div>
+
+          <div className="flex flex-col gap-6">
+            <h2 className="font-headline text-2xl md:text-3xl text-foreground/90">
+              2. Craft Your Verse
+            </h2>
+            <PoemDisplay
+              poem={poem}
+              onPoemChange={handlePoemChange}
+              onRefine={handleRefinePoem}
+              isLoading={isLoadingPoem}
+              isRefining={isRefiningPoem}
+            />
+          </div>
+        </div>
+      </main>
+      <footer className="text-center p-4 text-sm text-muted-foreground">
+        <p>Created with <span className="font-headline">PhotoPoem</span></p>
+      </footer>
+    </div>
+  );
 }
