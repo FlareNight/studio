@@ -144,7 +144,7 @@ export default function PhotoPoemPage() {
         </div>
       </main>
       <footer className="text-center p-4 text-sm text-muted-foreground">
-        <p>Created with <span className="font-headline">PhotoPoem</span></p>
+        <p>Made By Flare</p>
       </footer>
     </div>
   );
